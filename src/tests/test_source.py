@@ -31,6 +31,7 @@ def test_gaussian_source_position():
     assert source[3] == 2.0
     assert np.count_nonzero(source) == 1
 
+
 def test_gaussian_source_invalid_N():
     with pytest.raises(ValueError):
         gaussian_source(1.0, 1.0, 0.5, 2.0, 0, 0)
@@ -49,3 +50,29 @@ def test_gaussian_source_invalid_index():
 def test_gaussian_source_non_integer_index():
     with pytest.raises(ValueError):
         gaussian_source(1.0, 1.0, 0.5, 2.0, 4, 2.5)
+
+
+def test_gaussian_source_rejects_boolean_parameters():
+    with pytest.raises(TypeError):
+        gaussian_source(True, 1.0, 0.5, 2.0, 4, 2)
+
+
+def test_gaussian_source_accepts_numpy_scalars():
+    source = gaussian_source(
+        np.float64(1.0),
+        np.float64(1.0),
+        np.float64(0.5),
+        np.float64(2.0),
+        np.int64(4),
+        np.int64(2),
+    )
+
+    assert source[2] == 2.0
+
+
+def test_gaussian_source_rejects_non_finite_parameters():
+    with pytest.raises(ValueError):
+        gaussian_source(np.nan, 1.0, 0.5, 2.0, 4, 2)
+
+    with pytest.raises(ValueError):
+        gaussian_source(1.0, 1.0, 0.5, np.inf, 4, 2)

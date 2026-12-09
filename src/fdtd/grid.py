@@ -1,14 +1,15 @@
 import math
+from numbers import Real
 
 import numpy as np
 
 
 def cell_num(length, dz):
     # Validate spatial parameter types
-    if not isinstance(length, (int, float)) or isinstance(length, bool):
+    if not isinstance(length, Real) or isinstance(length, bool):
         raise TypeError("length must be a numeric scalar")
 
-    if not isinstance(dz, (int, float)) or isinstance(dz, bool):
+    if not isinstance(dz, Real) or isinstance(dz, bool):
         raise TypeError("dz must be a numeric scalar")
 
     # Validate spatial parameters

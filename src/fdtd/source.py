@@ -11,11 +11,17 @@ def gaussian_source(t, t0, tau, j0, N, source_index):
     }
 
     for name, value in parameters.items():
-        if not isinstance(value, (int, float, np.number)):
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.number)
+        ):
             raise TypeError(f"{name} must be a numeric scalar")
 
     # Validate the number of cells
-    if not isinstance(N, (int, np.integer)) or isinstance(N, bool) or N <= 0:
+    if (
+        not isinstance(N, (int, np.integer))
+        or isinstance(N, (bool, np.bool_))
+        or N <= 0
+    ):
         raise ValueError(f"N should be a positive integer, got N = {N}")
 
     # Validate the source width
@@ -24,7 +30,7 @@ def gaussian_source(t, t0, tau, j0, N, source_index):
 
     # Validate the source index
     if not isinstance(source_index, (int, np.integer)) or isinstance(
-        source_index, bool
+        source_index, (bool, np.bool_)
     ):
         raise ValueError(
             f"source_index should be an integer, got source_index = {source_index}"

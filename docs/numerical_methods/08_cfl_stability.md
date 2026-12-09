@@ -16,7 +16,7 @@ $$
 
 ## 8.2 CFL stability condition in 1D
 
-For the Yee grid in one dimension, the CFL stability condition is:
+For the one-dimensional Yee grid in a homogeneous medium, the CFL stability condition is:
 
 $$
 v \frac{\Delta t}{\Delta z} \leq 1

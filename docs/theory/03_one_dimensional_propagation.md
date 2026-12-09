@@ -28,11 +28,9 @@ $$
 
 The fields are perpendicular to each other and to the direction of propagation: $\mathbf{E} \times \mathbf{H}$ points along $+z$.
 
-## 3.3. Model assumptions
+## 3.3. Reduced Maxwell equations
 
-Starting from [Maxwell's Equations](01_maxwell_equations.md), applying Faraday's law and the Ampère-Maxwell law to the selected field configuration gives:
-
-## 3.4. Reduced Maxwell equations
+The following derivation assumes a homogeneous medium with constant permittivity and permeability.
 
 Starting from [Maxwell's Equations](01_maxwell_equations.md), applying Faraday's law and the Ampère-Maxwell law to the selected field configuration gives:
 
@@ -56,7 +54,7 @@ $$
 \frac{\partial H_y}{\partial z} = -\epsilon \frac{\partial E_x}{\partial t} - J_{s,x} \qquad \text{(2)}
 $$
 
-## 3.5. Wave propagation
+## 3.4. Wave propagation
 
 The following derivation considers source-free propagation, where $J_{s,x} = 0$. Under this condition, equation (2) reduces to:
 
@@ -98,7 +96,7 @@ $$
 \frac{\partial^2 H_y}{\partial z^2} - \mu\epsilon \frac{\partial^2 H_y}{\partial t^2} = -\frac{\partial J_{s,x}}{\partial z}
 $$
 
-Equations (3) and (4) now represent the governing wave equations for the selected field components. From these equations, we obtain the theoretical wave speed:
+Equations (3) and (4) represent the source-free wave equations for the selected field components. From these equations, we obtain the theoretical wave speed:
 
 $$
 v = \frac{1}{\sqrt{\mu\epsilon}}

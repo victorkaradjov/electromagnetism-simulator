@@ -16,11 +16,11 @@ def _validate_fields(electric_field, magnetic_field):
     if electric_field.size != magnetic_field.size + 1:
         raise ValueError("Incompatible field dimensions")
 
-    if not np.issubdtype(electric_field.dtype, np.number):
-        raise TypeError("electric_field must contain numeric values")
+    if not np.issubdtype(electric_field.dtype, np.floating):
+        raise TypeError("electric_field must contain floating-point values")
 
-    if not np.issubdtype(magnetic_field.dtype, np.number):
-        raise TypeError("magnetic_field must contain numeric values")
+    if not np.issubdtype(magnetic_field.dtype, np.floating):
+        raise TypeError("magnetic_field must contain floating-point values")
 
 
 def _validate_parameters(time_step, spatial_step, material_parameter):
@@ -31,6 +31,11 @@ def _validate_parameters(time_step, spatial_step, material_parameter):
     }
 
     for name, value in parameters.items():
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.number)
+        ):
+            raise TypeError(f"{name} must be a numeric scalar")
+
         if not np.isfinite(value) or value <= 0:
             raise ValueError(f"{name} must be positive and finite, got {value}")
 
@@ -51,14 +56,19 @@ def _validate_mur_fields(electric_field, previous_electric_field):
     if electric_field.size < 2:
         raise ValueError("Electric fields must contain at least two elements")
 
-    if not np.issubdtype(electric_field.dtype, np.number):
-        raise TypeError("electric_field must contain numeric values")
+    if not np.issubdtype(electric_field.dtype, np.floating):
+        raise TypeError("electric_field must contain floating-point values")
 
-    if not np.issubdtype(previous_electric_field.dtype, np.number):
-        raise TypeError("previous_electric_field must contain numeric values")
+    if not np.issubdtype(previous_electric_field.dtype, np.floating):
+        raise TypeError("previous_electric_field must contain floating-point values")
 
 
 def _validate_cfl(cfl_number):
+    if isinstance(cfl_number, (bool, np.bool_)) or not isinstance(
+        cfl_number, (int, float, np.number)
+    ):
+        raise TypeError("cfl_number must be a numeric scalar")
+
     if not np.isfinite(cfl_number) or not 0 < cfl_number <= 1:
         raise ValueError(f"cfl_number must be between 0 and 1, got {cfl_number}")
 
@@ -92,7 +102,9 @@ def update_electric_field(
     _validate_parameters(time_step, spatial_step, permittivity)
     _validate_fields(electric_field, magnetic_field)
 
-    if not isinstance(num_cells, (int, np.integer)) or isinstance(num_cells, bool):
+    if not isinstance(num_cells, (int, np.integer)) or isinstance(
+        num_cells, (bool, np.bool_)
+    ):
         raise TypeError("num_cells must be an integer")
 
     if num_cells != magnetic_field.size:

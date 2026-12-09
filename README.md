@@ -8,37 +8,64 @@ This project implements a one-dimensional (1D) electromagnetic simulator based o
 
 The current implementation models electromagnetic wave propagation in a homogeneous, isotropic, linear, and lossless medium.
 
+The solver uses the Yee scheme, which discretizes the electric and magnetic fields on staggered spatial and temporal grids.
+
 ## Numerical Method
 
-The simulator uses the Yee scheme to discretize Maxwell's equations in both space and time.
+The simulator implements the following numerical features:
 
-Key features include:
 - One-dimensional electromagnetic wave propagation.
-- Staggered spatial and temporal grids for electric and magnetic fields.
+- Yee staggered spatial and temporal discretization.
 - Gaussian current-density source.
 - First-order Mur absorbing boundary conditions.
-- Monitoring of electric, magnetic, and total field energy.
-- Field propagation and energy visualization.
+- Courant-Friedrichs-Lewy (CFL) stability condition.
+- Electric, magnetic, and total electromagnetic energy monitoring.
+- Propagation and reflection analysis.
+- Field and energy visualization.
 
-The time step is constrained by the Courant-Friedrichs-Lewy (CFL) stability condition.
+The time step is determined using the CFL condition to ensure numerical stability.
+
+## Physical Model and Assumptions
+
+The current solver assumes:
+
+- A homogeneous medium with constant permittivity and permeability.
+- An isotropic and linear material.
+- No electrical conductivity or material losses.
+- No material dispersion.
+- One-dimensional wave propagation.
+
+The electromagnetic wave propagation speed is calculated from:
+
+\[
+v = \frac{1}{\sqrt{\mu\epsilon}}
+\]
+
+where \(\mu\) is the magnetic permeability and \(\epsilon\) is the electric permittivity.
+
+The electromagnetic energy is evaluated using a one-dimensional spatial integration, assuming a unit transverse cross-sectional area.
 
 ## Project Structure
 
 ```text
-electromagnetism-simulator/
+fdtd-simulator/
 ├── docs/
-│   ├── theory/               # Theoretical foundations
-│   └── numerical_methods/    # FDTD numerical methods
+│   ├── theory/
+│   └── numerical_methods/
 ├── src/
 │   ├── fdtd/
-│   │   ├── fields.py         # Field initialization
-│   │   ├── grid.py            # Spatial grid generation
-│   │   ├── source.py          # Gaussian source
-│   │   ├── update.py          # Field updates and boundary conditions
-│   │   ├── simulation.py      # Main simulation loop
-│   │   └── visualization.py   # Field and energy plots
-│   ├── tests/                 # Unit tests
-│   └── main.py                # Simulation entry point
+│   │   ├── fields.py
+│   │   ├── grid.py
+│   │   ├── source.py
+│   │   ├── update.py
+│   │   └── simulation.py
+│   ├── analysis/
+│   │   ├── propagation.py
+│   │   └── reflection.py
+│   ├── tests/
+│   ├── main.py
+│   └── visualization.py
+├── pytest.ini
 └── README.md
 ```
 
@@ -86,7 +113,7 @@ $env:PYTHONPATH = "$PWD\src"
 python .\src\main.py
 ```
 
-The simulation will run and display plots of electromagnetic field propagation and field energy over time.
+The simulation will run and display visualizations of electromagnetic field propagation and field energy over time.
 
 ## Running the Tests
 
@@ -94,24 +121,32 @@ From the project root:
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
-python -m pytest src/tests/ -v
+python -m pytest -v
 ```
 
 ## Current Status
 
 The first working version of the 1D FDTD solver has been implemented.
 
-The current focus is on:
-- Reviewing and validating the theoretical and numerical foundations.
-- Improving the implementation and its test coverage.
-- Refining the simulation and visualization tools.
+The current implementation includes:
+
+- Electromagnetic field initialization and time-stepping.
+- Numerical grid generation using the Yee scheme.
+- Gaussian source injection.
+- First-order Mur absorbing boundary conditions.
+- Energy monitoring.
+- Propagation and reflection analysis.
+- Automated unit tests.
+
+Current development focuses on validating the numerical implementation, improving test coverage, and documenting the physical and numerical foundations of the solver.
 
 ## Future Goals
 
 - Extend the solver to two-dimensional (2D) electromagnetic simulations.
-- Explore different material properties and electromagnetic configurations.
+- Introduce different material properties and configurations.
 - Implement additional absorbing boundary conditions.
-- Investigate more advanced electromagnetic phenomena and numerical methods.
+- Investigate numerical dispersion and more advanced numerical methods.
+- Explore more complex electromagnetic phenomena.
 
 ## Author
 

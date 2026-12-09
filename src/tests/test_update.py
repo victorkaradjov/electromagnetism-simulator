@@ -99,3 +99,59 @@ def test_apply_mur_boundaries_invalid_cfl():
             previous_electric_field,
             1.5,  # CFL supérieur à 1
         )
+
+def test_update_magnetic_field_rejects_integer_arrays():
+    electric_field = np.array([0, 2, 4])
+    magnetic_field = np.array([0, 0])
+
+    with pytest.raises(TypeError):
+        update_magnetic_field(
+            electric_field,
+            magnetic_field,
+            1.0,
+            1.0,
+            1.0,
+        )
+
+def test_update_magnetic_field_rejects_boolean_parameters():
+    electric_field = np.array([0.0, 2.0, 4.0])
+    magnetic_field = np.array([0.0, 0.0])
+
+    with pytest.raises(TypeError):
+        update_magnetic_field(
+            electric_field,
+            magnetic_field,
+            True,
+            1.0,
+            1.0,
+        )
+
+def test_apply_mur_boundaries_rejects_boolean_cfl():
+    electric_field = np.array([0.0, 2.0, 4.0])
+    previous_electric_field = np.array([1.0, 3.0, 5.0])
+
+    with pytest.raises(TypeError):
+        apply_mur_boundaries(
+            electric_field,
+            previous_electric_field,
+            True,
+        )
+
+def test_update_electric_field_rejects_integer_arrays():
+    electric_field = np.array([0, 0, 0])
+    magnetic_field = np.array([0, 2])
+
+    with pytest.raises(TypeError):
+        update_electric_field(
+            electric_field,
+            magnetic_field,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            2,
+            1,
+        )

@@ -25,3 +25,5 @@ where:
 - $t_n$ : time instant corresponding to index $n$
 - $n$ : an integer index 
 - $\Delta t$ : time step
+
+The spatial and temporal indices are integers, with $i$ identifying a spatial position and $n$ identifying a time step.

@@ -67,3 +67,14 @@ def test_create_grid_magnetic_positions():
         z_h,
         z_e[:-1] + 0.0005,
     )
+
+def test_cell_num_accepts_numpy_scalars():
+    assert cell_num(np.float64(1.0), np.float64(0.001)) == 1000
+
+
+def test_cell_num_rejects_boolean_parameters():
+    with pytest.raises(TypeError):
+        cell_num(True, 0.001)
+
+    with pytest.raises(TypeError):
+        cell_num(1.0, False)

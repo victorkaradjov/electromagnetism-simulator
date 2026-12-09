@@ -22,34 +22,97 @@ def run_simulation(
     source_position_index,
 ):
     # Validate the number of time steps
-    if (
-        not isinstance(num_time_steps, (int, np.integer))
-        or isinstance(num_time_steps, bool)
-        or num_time_steps <= 0
+    if isinstance(num_time_steps, (bool, np.bool_)) or not isinstance(
+        num_time_steps, (int, np.integer)
     ):
-        raise ValueError("num_time_steps must be a positive integer")
+        raise TypeError("num_time_steps must be an integer")
+
+    if num_time_steps <= 0:
+        raise ValueError("num_time_steps must be positive")
+
+    # Validate spatial parameters
+    spatial_parameters = {
+        "domain_length": domain_length,
+        "spatial_step": spatial_step,
+    }
+
+    for name, value in spatial_parameters.items():
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.integer, np.floating)
+        ):
+            raise TypeError(f"{name} must be a real numeric scalar")
+
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be positive and finite")
 
     # Validate physical parameters
-    if (
-        not np.isfinite(permittivity)
-        or not np.isfinite(permeability)
-        or permittivity <= 0
-        or permeability <= 0
+    physical_parameters = {
+        "permittivity": permittivity,
+        "permeability": permeability,
+    }
+
+    for name, value in physical_parameters.items():
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.integer, np.floating)
+        ):
+            raise TypeError(f"{name} must be a real numeric scalar")
+
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be positive and finite")
+
+    # Validate CFL number
+    if isinstance(cfl_number, (bool, np.bool_)) or not isinstance(
+        cfl_number, (int, float, np.integer, np.floating)
     ):
-        raise ValueError("Permittivity and permeability must be positive and finite")
+        raise TypeError("cfl_number must be a real numeric scalar")
+
+    if not np.isfinite(cfl_number) or not 0 < cfl_number <= 1:
+        raise ValueError("CFL number must be in the interval (0, 1]")
 
     # Validate source parameters
-    if not np.isfinite(source_center_time) or not np.isfinite(source_amplitude):
-        raise ValueError("Source center time and amplitude must be finite")
+    source_parameters = {
+        "source_center_time": source_center_time,
+        "source_amplitude": source_amplitude,
+    }
+
+    for name, value in source_parameters.items():
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.integer, np.floating)
+        ):
+            raise TypeError(f"{name} must be a real numeric scalar")
+
+        if not np.isfinite(value):
+            raise ValueError(f"{name} must be finite")
+
+    # Validate source width
+    if isinstance(source_width, (bool, np.bool_)) or not isinstance(
+        source_width, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_width must be a real numeric scalar")
+
+    if not np.isfinite(source_width) or source_width <= 0:
+        raise ValueError("Source width must be positive and finite")
+
+    # Create spatial grids
+    num_cells, electric_grid, magnetic_grid = create_grid(
+        domain_length,
+        spatial_step,
+    )
+
+    # Validate source position index
+    if isinstance(source_position_index, (bool, np.bool_)) or not isinstance(
+        source_position_index, (int, np.integer)
+    ):
+        raise TypeError("source_position_index must be an integer")
+
+    if not 1 <= source_position_index <= num_cells - 1:
+        raise ValueError("Source position index must be between 1 and num_cells - 1")
 
     # Calculate electromagnetic wave propagation speed
     wave_speed = 1 / np.sqrt(permeability * permittivity)
 
     # Calculate time step using the CFL condition
     time_step = cfl_number * spatial_step / wave_speed
-
-    # Create spatial grids
-    num_cells, electric_grid, magnetic_grid = create_grid(domain_length, spatial_step)
 
     # Initialize electromagnetic fields
     electric_field, magnetic_field = initialize_fields(num_cells)
