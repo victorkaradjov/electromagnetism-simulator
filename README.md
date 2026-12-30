@@ -150,6 +150,51 @@ The numerical implementation has been evaluated through dedicated experiments. T
 
 The project has also been packaged and successfully installed in an independent Python virtual environment.
 
+## Numerical Results
+
+The numerical experiments were used to evaluate the accuracy and behavior of the FDTD simulator.
+
+### Spatial Convergence
+
+The spatial convergence study confirms the expected second-order accuracy of the numerical scheme.
+
+| Spatial step (mm) | Relative wave speed error (%) |
+|---:|---:|
+| 0.25 | 0.00076 |
+| 0.50 | 0.00304 |
+| 1.00 | 0.01218 |
+| 2.00 | 0.04890 |
+
+The global convergence order is approximately **2.00**, consistent with the theoretical behavior of the implemented scheme.
+
+### Numerical Dispersion
+
+The numerical dispersion study compares the simulated phase velocity with the theoretical prediction.
+
+At 10 points per wavelength, the relative phase velocity error is approximately **1.27%**. The error decreases as the spatial resolution increases.
+
+| Points per wavelength | Phase velocity error (%) |
+|---:|---:|
+| 5 | 5.68 |
+| 7 | 2.69 |
+| 10 | 1.27 |
+
+### Mur Boundary Reflection
+
+The first-order Mur absorbing boundary condition was evaluated for several CFL numbers.
+
+| CFL number | Reflection coefficient |
+|---:|---:|
+| 0.50 | 2.61 × 10⁻⁵ |
+| 0.75 | 1.52 × 10⁻⁵ |
+| 0.90 | 6.61 × 10⁻⁶ |
+
+For these configurations, the measured reflection coefficients remain very small. Reflection detection was unsuccessful for CFL values of 0.99 and 1.00, so no coefficient is reported for those cases.
+
+These experiments provide numerical evidence of the simulator's spatial accuracy, dispersion behavior, and boundary-condition performance.
+
+
+
 ## Future Goals
 
 Potential extensions of the simulator include:
