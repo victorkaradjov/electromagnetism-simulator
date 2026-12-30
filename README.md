@@ -37,11 +37,11 @@ The current solver assumes:
 
 The electromagnetic wave propagation speed is calculated from:
 
-\[
+$$
 v = \frac{1}{\sqrt{\mu\epsilon}}
-\]
+$$
 
-where \(\mu\) is the magnetic permeability and \(\epsilon\) is the electric permittivity.
+where $\mu$ is the magnetic permeability and $\epsilon$ is the electric permittivity.
 
 The electromagnetic energy is evaluated using a one-dimensional spatial integration, assuming a unit transverse cross-sectional area.
 
@@ -49,24 +49,30 @@ The electromagnetic energy is evaluated using a one-dimensional spatial integrat
 
 ```text
 fdtd-simulator/
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── docs/
 │   ├── theory/
-│   └── numerical_methods/
+│   ├── numerical_methods/
+│   └── results/
+├── results/
+│   ├── data/
+│   └── figures/
 ├── src/
 │   ├── fdtd/
-│   │   ├── fields.py
-│   │   ├── grid.py
-│   │   ├── source.py
-│   │   ├── update.py
-│   │   └── simulation.py
 │   ├── analysis/
-│   │   ├── propagation.py
-│   │   └── reflection.py
+│   ├── experiments/
+│   │   ├── mur_reflection.py
+│   │   ├── numerical_dispersion.py
+│   │   └── spatial_convergence.py
 │   ├── tests/
 │   ├── main.py
 │   └── visualization.py
+├── pyproject.toml
 ├── pytest.ini
-└── README.md
+├── README.md
+└── LICENSE
 ```
 
 ## Technologies
@@ -98,55 +104,61 @@ On Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the dependencies:
+Install the project and its dependencies:
 
 ```bash
-pip install numpy matplotlib pytest
+python -m pip install --upgrade pip
+python -m pip install -e .
+python -m pip install pytest
 ```
 
 ## Running the Simulation
 
-From the project root, set the source directory in the Python path:
+From the project root:
 
 ```powershell
-$env:PYTHONPATH = "$PWD\src"
-python .\src\main.py
+python -m main
 ```
 
-The simulation will run and display visualizations of electromagnetic field propagation and field energy over time.
+The simulation runs two configurations using different CFL numbers (0.75 and 1.0), performs propagation and reflection analyses, and displays the resulting visualizations.
 
 ## Running the Tests
 
 From the project root:
 
 ```powershell
-$env:PYTHONPATH = "$PWD\src"
 python -m pytest -v
 ```
 
+This command runs the automated test suite and displays detailed results for each test.
+
 ## Current Status
 
-The first working version of the 1D FDTD solver has been implemented.
+Version 1.0.0 of the 1D FDTD electromagnetic simulator has been implemented and locally validated.
 
 The current implementation includes:
 
-- Electromagnetic field initialization and time-stepping.
-- Numerical grid generation using the Yee scheme.
+- Electromagnetic field initialization and time-stepping using the Yee scheme.
 - Gaussian source injection.
 - First-order Mur absorbing boundary conditions.
-- Energy monitoring.
-- Propagation and reflection analysis.
+- Electric, magnetic, and total electromagnetic energy monitoring.
+- Numerical propagation and reflection analysis.
+- Spatial convergence and numerical dispersion studies.
 - Automated unit tests.
 
-Current development focuses on validating the numerical implementation, improving test coverage, and documenting the physical and numerical foundations of the solver.
+The numerical implementation has been evaluated through dedicated experiments. The spatial convergence study produced an observed convergence order of approximately 2.00, consistent with the expected second-order accuracy of the numerical scheme.
+
+The project has also been packaged and successfully installed in an independent Python virtual environment.
 
 ## Future Goals
 
-- Extend the solver to two-dimensional (2D) electromagnetic simulations.
-- Introduce different material properties and configurations.
-- Implement additional absorbing boundary conditions.
-- Investigate numerical dispersion and more advanced numerical methods.
-- Explore more complex electromagnetic phenomena.
+Potential extensions of the simulator include:
+
+- Extending the solver to two-dimensional (2D) electromagnetic simulations.
+- Introducing spatially varying material properties and configurations.
+- Implementing more advanced absorbing boundary conditions, such as Perfectly Matched Layers (PML).
+- Exploring electromagnetic wave propagation in lossy and dispersive media.
+- Improving numerical analysis and validation for more complex physical configurations.
 
 ## Author
 
