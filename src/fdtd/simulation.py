@@ -1,6 +1,6 @@
 import numpy as np
-
 from .fields import initialize_fields
+from .source import gaussian_source, sinusoidal_source, cosine_ramp_envelope
 from .grid import create_grid
 from .update import (
     apply_mur_boundaries,
@@ -9,17 +9,16 @@ from .update import (
 )
 
 
-def run_simulation(
+def _run_simulation(
     domain_length,
     spatial_step,
     permittivity,
     permeability,
     cfl_number,
     num_time_steps,
-    source_center_time,
-    source_width,
     source_amplitude,
     source_position_index,
+    source_generator,
 ):
     # Validate the number of time steps
     if isinstance(num_time_steps, (bool, np.bool_)) or not isinstance(
@@ -71,7 +70,6 @@ def run_simulation(
 
     # Validate source parameters
     source_parameters = {
-        "source_center_time": source_center_time,
         "source_amplitude": source_amplitude,
     }
 
@@ -84,14 +82,8 @@ def run_simulation(
         if not np.isfinite(value):
             raise ValueError(f"{name} must be finite")
 
-    # Validate source width
-    if isinstance(source_width, (bool, np.bool_)) or not isinstance(
-        source_width, (int, float, np.integer, np.floating)
-    ):
-        raise TypeError("source_width must be a real numeric scalar")
-
-    if not np.isfinite(source_width) or source_width <= 0:
-        raise ValueError("Source width must be positive and finite")
+    if not callable(source_generator):
+        raise TypeError("source_generator must be callable")
 
     # Create spatial grids
     num_cells, electric_grid, magnetic_grid = create_grid(
@@ -127,6 +119,7 @@ def run_simulation(
     electric_energy = []
     magnetic_energy = []
     total_energy = []
+    energy_times = []
 
     # FDTD time-stepping loop
     for time_index in range(num_time_steps):
@@ -148,6 +141,13 @@ def run_simulation(
         magnetic_snapshots.append(magnetic_field.copy())
         magnetic_snapshot_times.append((time_index + 0.5) * time_step)
 
+        source = source_generator(
+            source_time,
+            source_amplitude,
+            num_cells,
+            source_position_index,
+        )
+
         # Update electric field: E^(n+1)
         electric_field = update_electric_field(
             electric_field,
@@ -155,12 +155,7 @@ def run_simulation(
             time_step,
             spatial_step,
             permittivity,
-            source_time,
-            source_center_time,
-            source_width,
-            source_amplitude,
-            num_cells,
-            source_position_index,
+            source,
         )
 
         # Apply Mur absorbing boundary conditions
@@ -173,15 +168,18 @@ def run_simulation(
         field_snapshots.append(electric_field.copy())
         snapshot_times.append((time_index + 1) * time_step)
 
-        # Calculate electric energy
+        # Synchronize electric field to the half-time step
+        synchronized_electric_field = (previous_electric_field + electric_field) / 2
+
+        # Calculate synchronized electric energy
         electric_energy.append(
             0.5
             * permittivity
             * spatial_step
             * (
-                0.5 * electric_field[0] ** 2
-                + np.sum(electric_field[1:-1] ** 2)
-                + 0.5 * electric_field[-1] ** 2
+                0.5 * synchronized_electric_field[0] ** 2
+                + np.sum(synchronized_electric_field[1:-1] ** 2)
+                + 0.5 * synchronized_electric_field[-1] ** 2
             )
         )
 
@@ -192,6 +190,9 @@ def run_simulation(
 
         # Calculate total electromagnetic energy
         total_energy.append(electric_energy[-1] + magnetic_energy[-1])
+
+        # Store energy evaluation time
+        energy_times.append((time_index + 0.5) * time_step)
 
     # Convert stored data to NumPy arrays
     return {
@@ -207,6 +208,135 @@ def run_simulation(
         "electric_energy": np.array(electric_energy),
         "magnetic_energy": np.array(magnetic_energy),
         "total_energy": np.array(total_energy),
+        "energy_times": np.array(energy_times),
         "final_electric_field": electric_field,
         "final_magnetic_field": magnetic_field,
     }
+
+
+def run_simulation(
+    domain_length,
+    spatial_step,
+    permittivity,
+    permeability,
+    cfl_number,
+    num_time_steps,
+    source_center_time,
+    source_width,
+    source_amplitude,
+    source_position_index,
+):
+
+    if isinstance(source_center_time, (bool, np.bool_)) or not isinstance(
+        source_center_time, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_center_time must be a real numeric scalar")
+
+    if not np.isfinite(source_center_time):
+        raise ValueError("source_center_time must be finite")
+
+    if isinstance(source_width, (bool, np.bool_)) or not isinstance(
+        source_width, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_width must be a real numeric scalar")
+
+    if not np.isfinite(source_width) or source_width <= 0:
+        raise ValueError("source_width must be finite and strictly positive")
+
+    def gaussian_generator(
+        source_time,
+        source_amplitude,
+        num_cells,
+        source_position_index,
+    ):
+        return gaussian_source(
+            source_time,
+            source_center_time,
+            source_width,
+            source_amplitude,
+            num_cells,
+            source_position_index,
+        )
+
+    return _run_simulation(
+        domain_length=domain_length,
+        spatial_step=spatial_step,
+        permittivity=permittivity,
+        permeability=permeability,
+        cfl_number=cfl_number,
+        num_time_steps=num_time_steps,
+        source_amplitude=source_amplitude,
+        source_position_index=source_position_index,
+        source_generator=gaussian_generator,
+    )
+
+
+def run_sinusoidal_simulation(
+    domain_length,
+    spatial_step,
+    permittivity,
+    permeability,
+    cfl_number,
+    num_time_steps,
+    source_start_time,
+    source_frequency,
+    source_amplitude,
+    source_position_index,
+    source_rise_time,
+):
+    if isinstance(source_start_time, (bool, np.bool_)) or not isinstance(
+        source_start_time, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_start_time must be a real numeric scalar")
+
+    if not np.isfinite(source_start_time):
+        raise ValueError("source_start_time must be finite")
+
+    if isinstance(source_frequency, (bool, np.bool_)) or not isinstance(
+        source_frequency, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_frequency must be a real numeric scalar")
+
+    if not np.isfinite(source_frequency) or source_frequency <= 0:
+        raise ValueError("source_frequency must be finite and strictly positive")
+
+    if isinstance(source_rise_time, (bool, np.bool_)) or not isinstance(
+        source_rise_time, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("source_rise_time must be a real numeric scalar")
+
+    if not np.isfinite(source_rise_time) or source_rise_time <= 0:
+        raise ValueError("source_rise_time must be finite and strictly positive")
+
+    def sinusoidal_generator(
+        source_time,
+        source_amplitude,
+        num_cells,
+        source_position_index,
+    ):
+
+        amplitude_envelope = cosine_ramp_envelope(
+            source_time, source_start_time, source_rise_time
+        )
+
+        return sinusoidal_source(
+            source_time,
+            source_start_time,
+            source_amplitude,
+            source_frequency,
+            amplitude_envelope,
+            num_cells,
+            source_position_index,
+        )
+
+    return _run_simulation(
+        domain_length=domain_length,
+        spatial_step=spatial_step,
+        permittivity=permittivity,
+        permeability=permeability,
+        cfl_number=cfl_number,
+        num_time_steps=num_time_steps,
+        source_amplitude=source_amplitude,
+        source_position_index=source_position_index,
+        source_generator=sinusoidal_generator,
+    )

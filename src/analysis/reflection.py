@@ -63,6 +63,8 @@ def analyze_reflection(
     incident_peak = np.max(incident_signal)
     reflected_peak = np.max(reflected_signal)
 
+    reflected_peak_index = np.argmax(reflected_signal)
+
     # Numerical arrival times
 
     incident_times = snapshot_times[incident_mask]
@@ -135,4 +137,9 @@ def analyze_reflection(
         "temporal_criterion": temporal_criterion,
         "residual_criterion": residual_criterion,
         "reflection_coefficient": reflection_coefficient,
+        "incident_peak": incident_peak,
+        "reflected_peak": reflected_peak,
+        "residual_peak": residual_peak,
+        "residual_percentile_95": residual_percentile_95,
+        "reflected_peak_index": reflected_peak_index,
     }

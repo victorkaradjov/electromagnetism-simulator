@@ -1,7 +1,5 @@
 import numpy as np
 
-from .source import gaussian_source
-
 
 def _validate_fields(electric_field, magnetic_field):
     if not isinstance(electric_field, np.ndarray):
@@ -73,6 +71,23 @@ def _validate_cfl(cfl_number):
         raise ValueError(f"cfl_number must be between 0 and 1, got {cfl_number}")
 
 
+def _validate_source(source, electric_field):
+    if not isinstance(source, np.ndarray):
+        raise TypeError("source must be a NumPy array")
+
+    if source.ndim != 1:
+        raise ValueError("source must be one-dimensional arrays")
+
+    if not np.issubdtype(source.dtype, np.floating):
+        raise TypeError("source must contain floating-point values")
+
+    if electric_field.size != source.size:
+        raise ValueError("source and electric_field must have the same size")
+
+    if not np.all(np.isfinite(source)):
+        raise ValueError("source must contain finite values")
+
+
 def update_magnetic_field(
     electric_field, magnetic_field, time_step, spatial_step, permeability
 ):
@@ -92,40 +107,17 @@ def update_electric_field(
     time_step,
     spatial_step,
     permittivity,
-    source_time,
-    source_center_time,
-    source_width,
-    source_amplitude,
-    num_cells,
-    source_position_index,
+    source,
 ):
     _validate_parameters(time_step, spatial_step, permittivity)
     _validate_fields(electric_field, magnetic_field)
-
-    if not isinstance(num_cells, (int, np.integer)) or isinstance(
-        num_cells, (bool, np.bool_)
-    ):
-        raise TypeError("num_cells must be an integer")
-
-    if num_cells != magnetic_field.size:
-        raise ValueError("num_cells must match the magnetic field size")
-
+    _validate_source(source, electric_field)
     update_coefficient = time_step / (permittivity * spatial_step)
-
-    source = gaussian_source(
-        source_time,
-        source_center_time,
-        source_width,
-        source_amplitude,
-        num_cells,
-        source_position_index,
-    )
 
     electric_field[1:-1] += (
         update_coefficient * (magnetic_field[:-1] - magnetic_field[1:])
         - (spatial_step * update_coefficient) * source[1:-1]
     )
-
     return electric_field
 
 

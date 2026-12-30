@@ -14,41 +14,34 @@ from visualization import (
 
 def main():
     # Spatial parameters
-
     domain_length = 1.0
-    spatial_step = 0.001
+    spatial_step = 0.0005
 
     # Physical properties: vacuum
-
     permittivity = 8.8541878128e-12
     permeability = 1.25663706212e-6
     wave_speed = 1 / np.sqrt(permeability * permittivity)
 
     # Time-step parameters
-
-    cfl_values = [0.5, 0.75, 0.99, 1.0]
-    target_duration = 1000 * 0.99 * spatial_step / wave_speed
+    cfl_values = [0.75, 1.0]
+    target_duration = 4e-9
 
     # Source parameters
-
     source_center_time = 0.5e-9
     source_width = 0.1e-9
     source_amplitude = 1.0
 
     # Grid configuration
-
     num_cells = cell_num(domain_length, spatial_step)
     source_position_index = num_cells // 2
 
     # Propagation analysis parameters
-
     peak_search_offset = 0.05
     measurement_start_time = source_center_time + 4 * source_width
     measurement_end_fraction = 0.8
     interpolation_threshold = 1e-6
 
     # Mur reflection analysis parameters
-
     window_width = 3 * source_width
 
     residual_start_factor = 3
@@ -58,17 +51,14 @@ def main():
     residual_detection_factor = 10
 
     # Simulation results
-
     simulation_results = []
     probe_signals = []
 
     # Propagation speed diagnostics
-
     interpolated_speed_errors = []
     speed_errors = []
 
     # Position regression diagnostics
-
     max_interpolated_position_residuals = []
     rms_interpolated_position_residuals = []
 
@@ -76,7 +66,6 @@ def main():
     rms_position_residuals = []
 
     # Interpolation diagnostics
-
     rejected_counts = []
     rejection_rates = []
 
@@ -84,7 +73,6 @@ def main():
     displacement_max = []
 
     # Arrival-time diagnostics
-
     incident_arrivals_theoretical = []
     reflected_arrivals_theoretical = []
 
@@ -98,10 +86,8 @@ def main():
     reflection_coefficients = []
 
     # Run simulations for each CFL value
-
     for cfl_number in cfl_values:
         time_step = cfl_number * spatial_step / wave_speed
-
         num_time_steps = int(np.ceil(target_duration / time_step))
 
         simulation = run_simulation(
@@ -133,7 +119,6 @@ def main():
         numerical_wave_speed = simulation["wave_speed"]
 
         # Propagation diagnostics
-
         interpolated_speed_errors.append(propagation["interpolated_speed_error"])
 
         speed_errors.append(propagation["speed_error"])
@@ -159,7 +144,6 @@ def main():
         simulation_results.append(simulation)
 
         # Propagation speed results
-
         print(f"\n{'=' * 55}")
         print(f"CFL = {cfl_number:.2f}")
         print(f"{'=' * 55}")
@@ -198,7 +182,6 @@ def main():
         )
 
         # Mur boundary reflection analysis
-
         reflection = analyze_reflection(
             simulation=simulation,
             cfl_number=cfl_number,
@@ -213,7 +196,6 @@ def main():
         )
 
         # Store reflection diagnostics
-
         probe_signals.append(reflection["probe_field"])
 
         incident_arrivals_theoretical.append(reflection["incident_arrival_theoretical"])
@@ -232,7 +214,6 @@ def main():
         reflection_coefficients.append(reflection["reflection_coefficient"])
 
         # Reflection results
-
         print(f"Reflection detected: {reflection['reflection_detected']}")
         print(f"Temporal criterion: {reflection['temporal_criterion']}")
         print(f"Residual criterion: {reflection['residual_criterion']}")
@@ -262,10 +243,10 @@ def main():
             else:
                 print(f"CFL = {cfl_number:.2f}: reflection reduction not available")
 
-    # Optional visualizations
 
-    plot_fields(simulation_results)
-    plot_energy(simulation_results)
+    # Optional visualizations
+    plot_fields(*simulation_results, cfl_values=cfl_values)
+    plot_energy(*simulation_results, cfl_values=cfl_values)
     plot_probe(
         simulation_results,
         probe_signals,
